@@ -74,6 +74,27 @@ or tell it what you want:
 ```
 Finished files appear in `output/<item>/`, with a summary in `output/REPORT.md`.
 
+## Developing the engine
+
+The plugin is a thin layer of skills (`skills/`) and one agent (`agents/spec-writer.md`) over a Python engine (`engine/`, CLI `studio`) that does the deterministic work: ingest, layout checks, Manim render, packaging.
+
+```mermaid
+flowchart LR
+  CC["Claude Code<br/>/explainer-studio:* skills"] -->|plans, researches, writes specs| SPEC["spec.json per item"]
+  CC -->|"runs"| CLI["studio CLI (engine/)"]
+  SPEC --> CLI
+  CLI --> ING["ingest"] & CHK["check<br/>layout QA"] & REN["render<br/>Manim + Kokoro TTS"] & PKG["package<br/>ffmpeg mux, captions"]
+```
+
+```bash
+# macOS needs Cairo for Manim: brew install cairo pango pkgconf
+cd engine
+uv sync --frozen
+uv run studio models     # downloads the Kokoro voice model (~350 MB) to ~/.explainer-studio
+uv run pytest -q         # 113 tests
+uv run studio doctor     # checks python, manim, fonts, ffmpeg, models and renders a preview
+```
+
 ## Plan a whole series first (optional)
 
 Not sure what to make next? Describe the subject and let Claude plan it:
