@@ -228,7 +228,7 @@ def finish_video(raw: Path, tl: dict, fmt: str, brand: Brand, work: Path, target
     graph = work / f"{fmt}_graph.txt"
     graph.write_text(audio + ";" + video, encoding="utf-8")
     tmp = target.with_name(target.stem + ".tmp.mp4")
-    _run([*inputs, "-filter_complex_script", graph, "-map", f"[{last}]", "-map", "[aout]",
+    _run([*inputs, "-/filter_complex", graph, "-map", f"[{last}]", "-map", "[aout]",
           "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p",
           "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", tmp])
     os.replace(tmp, target)
